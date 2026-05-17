@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="LOG_paralellism/LOG_paralellism.csproj" />
+  <Project Path="ParallelProgramming/ParallelProgramming.csproj" />
+</Solution>

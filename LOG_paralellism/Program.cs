@@ -21,6 +21,7 @@
 //Програма повинна:
 
 using LOG_paralellism;
+using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
 
@@ -75,8 +76,57 @@ for (int i = 0; i < 50; i++)
 
 }
 
+var sw = Stopwatch.StartNew();
+
+var infoCount = 0;
+var warningCount = 0;
+var errorCount = 0;
+
+Parallel.ForEach(Directory.GetFiles(filePath), (file) =>
+{
+    using var fileLog = File.Open(file, FileMode.Open);
+    using var reader = new StreamReader(fileLog);
+    while (!reader.EndOfStream)
+    {
+        var line = reader.ReadLine();
+        if (line != null)
+        {
+            if (line.StartsWith("INFO"))
+            {
+                Interlocked.Increment(ref infoCount);
+            }
+            else if (line.StartsWith("WARNING"))
+            {
+                Interlocked.Increment(ref warningCount);
+            }
+            else if (line.StartsWith("ERROR"))
+            {
+                Interlocked.Increment(ref errorCount);
+            }
+        }
+    }
+});
+
+Console.WriteLine($"INFO: {infoCount}, WARNING: {warningCount}, ERROR: {errorCount}");
 
 
+var errorLines = Directory.GetFiles(filePath)
+    .AsParallel()
+    .AsOrdered()
+    .SelectMany(file => File.ReadLines(file))
+    .Where(line => line.StartsWith("ERROR"))
+    .Distinct()
+    .ToList();
+
+Console.WriteLine("Unique ERROR lines (100):");
+foreach (var line in errorLines.Take(100))
+{
+    Console.WriteLine(line);
+}
+
+
+sw.Stop();
+Console.WriteLine("Time taken: " + sw.ElapsedMilliseconds + " ms");
 
 
 
